@@ -11,6 +11,7 @@ const TodoInfo = (props) => {
 
   const total = tasks.length
   const hasTasks = total > 0
+  
   const done = useMemo(() => {
     return tasks.filter(({ isDone }) => isDone).length
   }, [tasks])
