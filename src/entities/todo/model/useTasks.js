@@ -34,8 +34,46 @@ const useTasks = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [disappearingTaskId, setDisappearingTaskId] = useState(null)
   const [appearingTaskId, setAppearingTaskId] = useState(null)
+  const [singleTask, setSingleTask] = useState(null)
+  const [isTaskLoading, setIsTaskLoading] = useState(false)
+  const [hasTaskError, setHasTaskError] = useState(false)
+  const [taskIdToFetch, setTaskIdToFetch] = useState(null)
 
   const newTaskInputRef = useRef(null)
+
+  useEffect(() => {
+    if (taskIdToFetch === null) return
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    setIsTaskLoading(true)
+    setHasTaskError(false)
+
+    tasksAPI.getById(taskIdToFetch, signal)
+      .then((taskData) => {
+        setSingleTask(taskData)
+        setHasTaskError(false)
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') {
+          setHasTaskError(true)
+        }
+      })
+      .finally(() => {
+        if (!signal.aborted) {
+          setIsTaskLoading(false)
+        }
+      })
+
+    return () => {
+      controller.abort()
+    }
+  }, [taskIdToFetch])
+
+  const fetchTask = useCallback((taskId) => {
+    setTaskIdToFetch(taskId)
+  }, [])
 
   const deleteAllTasks = useCallback(() => {
     const isConfirmed = confirm('Are you sure you want to delete all?')
@@ -116,6 +154,10 @@ const useTasks = () => {
     addTask,
     disappearingTaskId,
     appearingTaskId,
+    singleTask,
+    isTaskLoading,
+    hasTaskError,
+    fetchTask,
   }
 }
 

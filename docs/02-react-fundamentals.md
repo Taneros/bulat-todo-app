@@ -62,10 +62,10 @@ graph TB
     TI["TodoInfo<br/>receives styles={styles}"]
     TL["TodoList<br/>receives styles={styles}"]
 
-    TODO -->|styles={styles}| AT
-    TODO -->|styles={styles}| ST
-    TODO -->|styles={styles}| TI
-    TODO -->|styles={styles}| TL
+    TODO -->|"styles={styles}"| AT
+    TODO -->|"styles={styles}"| ST
+    TODO -->|"styles={styles}"| TI
+    TODO -->|"styles={styles}"| TL
 ```
 
 In this project, the `Todo` widget passes its SCSS module `styles` object down as a prop so child components can use the same CSS class names. This is an **unconventional** pattern — normally each component has its own module. It works here because the Todo widget and its children share a single visual block.

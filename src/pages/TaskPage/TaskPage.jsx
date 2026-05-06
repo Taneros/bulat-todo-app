@@ -1,58 +1,38 @@
-import { useEffect, useState } from "react";
-import tasksAPI from "@/shared/api/tasks";
+import { useContext, useEffect } from 'react'
+import { TasksContext, TasksProvider } from '@/entities/todo'
 
-const TaskPage = (props) => {
-  const { params } = props;
-  const taskId = params.id;
+const TaskPageContent = (props) => {
+  const { params } = props
+  const taskId = params.id
 
-  const [task, setTask] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const { singleTask, isTaskLoading, hasTaskError, fetchTask } = useContext(TasksContext)
 
-useEffect(() => {
-  const controller = new AbortController();
-  const { signal } = controller;
+  useEffect(() => {
+    fetchTask(taskId)
+  }, [taskId, fetchTask])
 
-  setIsLoading(true); // ensure loading state is set at start
-
-  tasksAPI
-    .getById(taskId, signal)
-    .then((taskData) => {
-      setTask(taskData);
-      setHasError(false);
-    })
-    .catch((error) => {
-      // Ignore abort errors – they are expected on unmount
-      if (error.name !== 'AbortError') {
-        setHasError(true);
-      }
-    })
-    .finally(() => {
-      // Only set loading false if the request wasn't aborted
-      if (!signal.aborted) {
-        setIsLoading(false);
-      }
-    });
-
-  return () => {
-    controller.abort(); // cancels the request
-  };
-}, [taskId]); // Add taskId as dependency if it can change
-
-  if (isLoading) {
-    return <div>Loading...</div>;
+  if (isTaskLoading) {
+    return <div>Loading...</div>
   }
 
-  if (hasError) {
-    return <div>Task not found!</div>;
+  if (hasTaskError) {
+    return <div>Task not found!</div>
   }
 
   return (
     <div>
-      <h1>{task.title}</h1>
-      <p>{task.isDone ? "Задача выполнена" : "Задача не выполнена"}</p>
+      <h1>{singleTask.title}</h1>
+      <p>{singleTask.isDone ? 'Задача выполнена' : 'Задача не выполнена'}</p>
     </div>
-  );
-};
+  )
+}
 
-export default TaskPage;
+const TaskPage = (props) => {
+  return (
+    <TasksProvider>
+      <TaskPageContent {...props} />
+    </TasksProvider>
+  )
+}
+
+export default TaskPage

@@ -7,15 +7,13 @@ const AddTaskForm = (props) => {
   const { styles } = props
 
   const [newTaskTitle, setNewTaskTitle] = useState('')
+  const [error, setError] = useState('')
 
   const {
     addTask,
     newTaskInputRef,
   } = useContext(TasksContext)
 
-  const [error, setError] = useState('')
-
-  // const clearNewTaskTitle = newTaskTitle.trim() //2 ????
   const isNewTaskTitleEmpty = newTaskTitle.length === 0
 
   const handleSubmit = (event) => {
@@ -30,14 +28,13 @@ const AddTaskForm = (props) => {
   }
 
   const onInput = (event) => {
-    const { value } = event.target
-    const clearValue = value.trim() // 1
-    const hasOnlySpaces = value.length > 0 && clearValue.length === 0
+    const { value } = event.target // ' ' 
+    const clearValue = value.trim() //? '' 1 - немутирыемые!!!
+    const hasOnlySpaces = value.length > 0 && clearValue.length === 0 // bool
+    const errorText = hasOnlySpaces ? 'The task cannot be empty' : ''
 
-    console.log(clearValue)
-
-    setNewTaskTitle(value)
-    setError(hasOnlySpaces ? 'The task cannot be empty' : '')
+    setNewTaskTitle(' ')
+    setError(errorText)
   }
 
   return (
@@ -55,7 +52,7 @@ const AddTaskForm = (props) => {
         type="submit"
         isDisabled={isNewTaskTitleEmpty}
       >
-        Add
+       Add
       </Button>
     </form>
   )
